@@ -10,6 +10,13 @@ namespace MedalManagement.Api.Data
         new Country { Code="IND", Name="India", Gold=7, Silver=9, Bronze=11 },
         new Country { Code="CHN", Name="China", Gold=38, Silver=32, Bronze=18 }
     };
+        public static List<Sport> Sports = new()
+{
+    new Sport { Name = "Athletics", Countries = new() { "USA", "IND", "CHN" } },
+    new Sport { Name = "Swimming", Countries = new() { "USA", "AUS" } },
+    new Sport { Name = "Badminton", Countries = new() { "IND", "CHN" } }
+};
+
     }
 
 }
