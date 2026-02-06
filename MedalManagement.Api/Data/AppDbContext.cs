@@ -9,10 +9,11 @@ namespace MedalManagement.Api.Data
             : base(options) { }
 
         public DbSet<Country> Countries { get; set; } = null!;
+        public DbSet<Athlete> Athletes { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // Use Code as the primary key
+            // ---------- Country ----------
             modelBuilder.Entity<Country>().HasKey(c => c.Code);
 
             modelBuilder.Entity<Country>().HasData(
@@ -20,6 +21,37 @@ namespace MedalManagement.Api.Data
                 new Country { Code = "IND", Name = "India", Gold = 7, Silver = 9, Bronze = 11 },
                 new Country { Code = "CHN", Name = "China", Gold = 38, Silver = 32, Bronze = 18 }
             );
+
+            // ---------- Athlete ----------
+            modelBuilder.Entity<Athlete>().HasData(
+                new Athlete
+                {
+                    Id = 1,
+                    Name = "Neeraj Chopra",
+                    Sport = "Athletics",
+                    Country = "IND",
+                    Image = "https://example.com/neeraj.jpg"
+                },
+                new Athlete
+                {
+                    Id = 2,
+                    Name = "PV Sindhu",
+                    Sport = "Badminton",
+                    Country = "IND",
+                    Image = "https://example.com/sindhu.jpg"
+                },
+                new Athlete
+                {
+                    Id = 3,
+                    Name = "Katie Ledecky",
+                    Sport = "Swimming",
+                    Country = "USA",
+                    Image = "https://example.com/katie.jpg"
+                }
+            );
+
+            // ---------- Ignore Sport DTO ----------
+            modelBuilder.Ignore<Sport>();
         }
     }
 }
