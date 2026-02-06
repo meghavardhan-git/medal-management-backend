@@ -1,5 +1,6 @@
 ﻿using MedalManagement.Api.Data;
 using MedalManagement.Api.Models;
+using MedalManagement.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -14,18 +15,23 @@ namespace MedalManagement.Api.Controllers
     {
         private readonly IConfiguration _config;
         private readonly AppDbContext _db;
+        private readonly EmailService _emailService;
 
-        public AuthController(IConfiguration config, AppDbContext db)
+        public AuthController(
+            IConfiguration config,
+            AppDbContext db,
+            EmailService emailService)
         {
             _config = config;
             _db = db;
+            _emailService = emailService;
         }
 
         // ======================
-        // REGISTER API
+        // REGISTER
         // ======================
         [HttpPost("register")]
-        public IActionResult Register([FromBody] RegisterRequest request)
+        public IActionResult Register([FromBody] MedalManagement.Api.Models.RegisterRequest request)
         {
             if (_db.Users.Any(u => u.Email == request.Email))
                 return BadRequest("Email already exists");
@@ -34,7 +40,7 @@ namespace MedalManagement.Api.Controllers
             {
                 Name = request.Name,
                 Email = request.Email,
-                Password = request.Password,   // (plain for now)
+                Password = request.Password,
                 Role = "User",
                 CreatedAt = DateTime.Now
             };
@@ -46,15 +52,14 @@ namespace MedalManagement.Api.Controllers
         }
 
         // ======================
-        // LOGIN API (JWT)
+        // LOGIN (JWT)
         // ======================
         [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginRequest request)
+        public IActionResult Login([FromBody] MedalManagement.Api.Models.LoginRequest request)
         {
             var user = _db.Users.FirstOrDefault(u =>
                 u.Email == request.Email &&
-                u.Password == request.Password
-            );
+                u.Password == request.Password);
 
             if (user == null)
                 return Unauthorized("Invalid credentials");
@@ -85,6 +90,57 @@ namespace MedalManagement.Api.Controllers
             {
                 token = new JwtSecurityTokenHandler().WriteToken(token)
             });
+        }
+
+        // ======================
+        // FORGOT PASSWORD (SMTP)
+        // ======================
+        [HttpPost("forgot-password")]
+        public IActionResult ForgotPassword([FromBody] ForgotPasswordRequest request)
+        {
+            var user = _db.Users.FirstOrDefault(u => u.Email == request.Email);
+
+            // Do not reveal whether email exists
+            if (user == null)
+                return Ok("If email exists, reset link sent");
+
+            user.ResetToken = Guid.NewGuid().ToString();
+            user.ResetTokenExpiry = DateTime.Now.AddMinutes(30);
+
+            _db.SaveChanges();
+
+            var resetLink =
+                $"http://localhost:3000/reset-password?token={user.ResetToken}";
+
+            _emailService.SendEmail(
+                user.Email,
+                "Reset Your Password",
+                $"Click the link to reset your password:\n{resetLink}"
+            );
+
+            return Ok("Reset link sent");
+        }
+
+        // ======================
+        // RESET PASSWORD
+        // ======================
+        [HttpPost("reset-password")]
+        public IActionResult ResetPassword([FromBody] MedalManagement.Api.Models.ResetPasswordRequest request)
+        {
+            var user = _db.Users.FirstOrDefault(u =>
+                u.ResetToken == request.Token &&
+                u.ResetTokenExpiry > DateTime.Now);
+
+            if (user == null)
+                return BadRequest("Invalid or expired token");
+
+            user.Password = request.NewPassword;
+            user.ResetToken = null;
+            user.ResetTokenExpiry = null;
+
+            _db.SaveChanges();
+
+            return Ok("Password reset successful");
         }
     }
 }
