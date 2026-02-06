@@ -28,7 +28,10 @@ namespace MedalManagement.Api.Data
                     Name = "Neeraj Chopra",
                     Sport = "Athletics",
                     Country = "IND",
-                    Image = "https://example.com/neeraj.jpg"
+                    Image = "https://example.com/neeraj.jpg",
+                    Gold = 1,
+                    Silver = 0,
+                    Bronze = 0
                 },
                 new Athlete
                 {
@@ -36,7 +39,10 @@ namespace MedalManagement.Api.Data
                     Name = "anusha",
                     Sport = "Badminton",
                     Country = "IND",
-                    Image = "https://example.com/sindhu.jpg"
+                    Image = "https://example.com/sindhu.jpg",
+                    Gold = 1,
+                    Silver = 0,
+                    Bronze = 0
                 },
                 new Athlete
                 {
@@ -44,7 +50,10 @@ namespace MedalManagement.Api.Data
                     Name = "Katie Ledecky",
                     Sport = "Swimming",
                     Country = "USA",
-                    Image = "https://example.com/katie.jpg"
+                    Image = "https://example.com/katie.jpg",
+                    Gold = 1,
+                    Silver = 0,
+                    Bronze = 0
                 }
             );
 

@@ -29,9 +29,15 @@ namespace MedalManagement.Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("Bronze")
+                        .HasColumnType("int");
+
                     b.Property<string>("Country")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Gold")
+                        .HasColumnType("int");
 
                     b.Property<string>("Image")
                         .IsRequired()
@@ -40,6 +46,9 @@ namespace MedalManagement.Api.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Silver")
+                        .HasColumnType("int");
 
                     b.Property<string>("Sport")
                         .IsRequired()
@@ -53,25 +62,34 @@ namespace MedalManagement.Api.Migrations
                         new
                         {
                             Id = 1,
+                            Bronze = 0,
                             Country = "IND",
+                            Gold = 1,
                             Image = "https://example.com/neeraj.jpg",
                             Name = "Neeraj Chopra",
+                            Silver = 0,
                             Sport = "Athletics"
                         },
                         new
                         {
                             Id = 2,
+                            Bronze = 0,
                             Country = "IND",
+                            Gold = 1,
                             Image = "https://example.com/sindhu.jpg",
                             Name = "anusha",
+                            Silver = 0,
                             Sport = "Badminton"
                         },
                         new
                         {
                             Id = 3,
+                            Bronze = 0,
                             Country = "USA",
+                            Gold = 1,
                             Image = "https://example.com/katie.jpg",
                             Name = "Katie Ledecky",
+                            Silver = 0,
                             Sport = "Swimming"
                         });
                 });
