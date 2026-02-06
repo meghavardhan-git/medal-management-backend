@@ -13,7 +13,6 @@ namespace MedalManagement.Api.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // ---------- Country ----------
             modelBuilder.Entity<Country>().HasKey(c => c.Code);
 
             modelBuilder.Entity<Country>().HasData(
@@ -22,7 +21,6 @@ namespace MedalManagement.Api.Data
                 new Country { Code = "CHN", Name = "China", Gold = 38, Silver = 32, Bronze = 18 }
             );
 
-            // ---------- Athlete ----------
             modelBuilder.Entity<Athlete>().HasData(
                 new Athlete
                 {
@@ -35,7 +33,7 @@ namespace MedalManagement.Api.Data
                 new Athlete
                 {
                     Id = 2,
-                    Name = "PV Sindhu",
+                    Name = "anusha",
                     Sport = "Badminton",
                     Country = "IND",
                     Image = "https://example.com/sindhu.jpg"
@@ -50,8 +48,8 @@ namespace MedalManagement.Api.Data
                 }
             );
 
-            // ---------- Ignore Sport DTO ----------
-            modelBuilder.Ignore<Sport>();
+            // Ignore the DTO so EF Core doesn't try to map it as an entity
+            modelBuilder.Ignore<AthleteDetails>();
         }
     }
 }

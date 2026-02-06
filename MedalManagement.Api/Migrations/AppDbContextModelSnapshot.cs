@@ -63,7 +63,7 @@ namespace MedalManagement.Api.Migrations
                             Id = 2,
                             Country = "IND",
                             Image = "https://example.com/sindhu.jpg",
-                            Name = "PV Sindhu",
+                            Name = "anusha",
                             Sport = "Badminton"
                         },
                         new
