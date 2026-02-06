@@ -20,6 +20,7 @@ namespace MedalManagement.Api.Data
                 new Country { Code = "IND", Name = "India", Gold = 7, Silver = 9, Bronze = 11 },
                 new Country { Code = "CHN", Name = "China", Gold = 38, Silver = 32, Bronze = 18 }
             );
+
         }
     }
 }
