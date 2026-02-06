@@ -22,6 +22,61 @@ namespace MedalManagement.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("MedalManagement.Api.Models.Athlete", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Image")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Sport")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Athletes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Country = "IND",
+                            Image = "https://example.com/neeraj.jpg",
+                            Name = "Neeraj Chopra",
+                            Sport = "Athletics"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Country = "IND",
+                            Image = "https://example.com/sindhu.jpg",
+                            Name = "PV Sindhu",
+                            Sport = "Badminton"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Country = "USA",
+                            Image = "https://example.com/katie.jpg",
+                            Name = "Katie Ledecky",
+                            Sport = "Swimming"
+                        });
+                });
+
             modelBuilder.Entity("MedalManagement.Api.Models.Country", b =>
                 {
                     b.Property<string>("Code")
