@@ -17,6 +17,8 @@ namespace MedalManagement.Api.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
 
+
+
             modelBuilder.Entity<Country>().HasKey(c => c.Code);
 
             // Country seed data
@@ -27,10 +29,12 @@ namespace MedalManagement.Api.Data
             );
 
 
+
             // (Optional but good practice)
             base.OnModelCreating(modelBuilder);
 
             // ---------- Athlete ----------
+
             modelBuilder.Entity<Athlete>().HasData(
                 new Athlete
                 {
@@ -38,15 +42,21 @@ namespace MedalManagement.Api.Data
                     Name = "Neeraj Chopra",
                     Sport = "Athletics",
                     Country = "IND",
-                    Image = "https://example.com/neeraj.jpg"
+                    Image = "https://example.com/neeraj.jpg",
+                    Gold = 1,
+                    Silver = 0,
+                    Bronze = 0
                 },
                 new Athlete
                 {
                     Id = 2,
-                    Name = "PV Sindhu",
+                    Name = "anusha",
                     Sport = "Badminton",
                     Country = "IND",
-                    Image = "https://example.com/sindhu.jpg"
+                    Image = "https://example.com/sindhu.jpg",
+                    Gold = 1,
+                    Silver = 0,
+                    Bronze = 0
                 },
                 new Athlete
                 {
@@ -54,13 +64,21 @@ namespace MedalManagement.Api.Data
                     Name = "Katie Ledecky",
                     Sport = "Swimming",
                     Country = "USA",
-                    Image = "https://example.com/katie.jpg"
+                    Image = "https://example.com/katie.jpg",
+                    Gold = 1,
+                    Silver = 0,
+                    Bronze = 0
                 }
             );
+
 
             // ---------- Ignore Sport DTO ----------
             modelBuilder.Ignore<Sport>();
  
+
+            // Ignore the DTO so EF Core doesn't try to map it as an entity
+            modelBuilder.Ignore<AthleteDetails>();
+
         }
     }
 }

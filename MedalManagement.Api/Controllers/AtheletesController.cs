@@ -27,11 +27,44 @@ public class AthletesController : ControllerBase
     public async Task<IActionResult> GetAthlete(string name)
     {
         var athlete = await _db.Athletes
-            .FirstOrDefaultAsync(a => a.Name == name);
+            .FirstOrDefaultAsync(a => a.Name.ToLower() == name.ToLower());
+
 
         if (athlete == null)
             return NotFound();
 
         return Ok(athlete);
     }
+    [HttpGet("top/gold")]
+    public IActionResult GetTopGoldAthletes()
+    {
+        return Ok(
+            _db.Athletes
+                .OrderByDescending(a => a.Gold)
+                .Take(5)
+                .ToList()
+        );
+    }
+    [HttpGet("top/silver")]
+    public IActionResult GetTopSilverAthletes()
+    {
+        return Ok(
+            _db.Athletes
+                .OrderByDescending(a => a.Silver)
+                .Take(5)
+                .ToList()
+        );
+    }
+
+    [HttpGet("top/bronze")]
+    public IActionResult GetTopBronzeAthletes()
+    {
+        return Ok(
+           _db.Athletes
+                .OrderByDescending(a => a.Bronze)
+                .Take(5)
+                .ToList()
+        );
+    }
+
 }

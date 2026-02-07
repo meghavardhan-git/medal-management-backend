@@ -8,11 +8,13 @@
 
         public string Sport { get; set; } = null!;
 
-        // This matches: athlete.country in React
         public string Country { get; set; } = null!;
 
-        // This matches: athlete.image in React
         public string Image { get; set; } = null!;
+
+        // Medal counts (NEW)
+        public int Gold { get; set; }
+        public int Silver { get; set; }
+        public int Bronze { get; set; }
     }
 }
-
