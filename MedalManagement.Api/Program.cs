@@ -1,6 +1,7 @@
 ﻿using MedalManagement.Api.Data;
-using Microsoft.EntityFrameworkCore;
+using MedalManagement.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -20,6 +21,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 );
 
 builder.Services.AddControllers();
+builder.Services.AddScoped<EmailService>();
 
 // 🔐 JWT CONFIGURATION (ADDED)
 var jwtSettings = builder.Configuration.GetSection("Jwt");

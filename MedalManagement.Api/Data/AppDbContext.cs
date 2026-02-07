@@ -19,6 +19,10 @@ namespace MedalManagement.Api.Data
 
 
 
+
+            // Country primary key
+
+
             modelBuilder.Entity<Country>().HasKey(c => c.Code);
 
             // Country seed data
@@ -30,10 +34,16 @@ namespace MedalManagement.Api.Data
 
 
 
+
             // (Optional but good practice)
             base.OnModelCreating(modelBuilder);
 
             // ---------- Athlete ----------
+
+
+            // (Optional but good practice)
+            base.OnModelCreating(modelBuilder);
+
 
             modelBuilder.Entity<Athlete>().HasData(
                 new Athlete
