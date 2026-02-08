@@ -1,4 +1,5 @@
 ﻿using MedalManagement.Api.Data;
+using MedalManagement.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,32 +20,39 @@ namespace MedalManagement.Api.Controllers
         // 🔹 BAR CHART DATA
         [HttpGet("country-summary")]
         [Authorize]
-        public IActionResult CountrySummary([FromQuery] string filter = "top10")
+        public IActionResult CountrySummary(
+     [FromQuery] string filter = "top10",
+     [FromQuery] int? year = null)
         {
-            IQueryable<object> query = _db.Medalstat
+            IQueryable<MedalStat> baseQuery = _db.Medalstat.AsQueryable();
+
+            // Year filter
+            if (year.HasValue)
+            {
+                baseQuery = baseQuery.Where(x => x.Year == year.Value);
+            }
+
+            var groupedQuery = baseQuery
                 .GroupBy(x => x.Country_Name)
                 .Select(g => new
                 {
                     Country = g.Key,
                     TotalMedals = g.Sum(x => x.Total_Medals)
-                })
-                .OrderByDescending(x => x.TotalMedals);
+                });
 
+            // Apply Top filter FIRST
             if (filter == "top5")
-            {
-                query = query.Take(5);
-            }
+                groupedQuery = groupedQuery.Take(5);
             else if (filter == "top10")
-            {
-                query = query.Take(10);
-            }
-            // filter=all → no Take()
+                groupedQuery = groupedQuery.Take(10);
 
-            return Ok(query.ToList());
+            // Apply ordering LAST
+            groupedQuery = groupedQuery.OrderByDescending(x => x.TotalMedals);
+
+            return Ok(groupedQuery.ToList());
         }
+        //PIE Chart Data
 
-
-        // 🔹 PIE CHART DATA
         [HttpGet("medal-distribution")]
         public IActionResult MedalDistribution()
         {
@@ -61,10 +69,20 @@ namespace MedalManagement.Api.Controllers
 
         [HttpGet("medal-distribution/{country}")]
         [Authorize]
-        public IActionResult MedalDistributionByCountry(string country)
+        public IActionResult MedalDistributionByCountry(
+     string country,
+     [FromQuery] int? year = null)
         {
-            var data = _db.Medalstat
-                .Where(x => x.Country_Name == country)
+            IQueryable<MedalStat> query = _db.Medalstat
+                .Where(x => x.Country_Name == country);
+
+            // Optional year filter
+            if (year.HasValue)
+            {
+                query = query.Where(x => x.Year == year.Value);
+            }
+
+            var data = query
                 .GroupBy(x => x.Country_Name)
                 .Select(g => new
                 {
@@ -76,9 +94,43 @@ namespace MedalManagement.Api.Controllers
                 .FirstOrDefault();
 
             if (data == null)
-                return NotFound($"No data found for country: {country}");
+                return NotFound($"No data found for {country}");
 
             return Ok(data);
+        }
+        [HttpGet("years")]
+        [Authorize]
+        public IActionResult GetYears()
+        {
+            var years = _db.Medalstat
+                .Where(x => x.Year > 0)
+                .Select(x => x.Year)
+                .Distinct()
+                .OrderByDescending(y => y)
+                .ToList();
+
+            return Ok(years);
+        }
+
+    
+    [HttpGet("host-info/{year}")]
+        [Authorize]
+        public IActionResult GetHostInfo(int year)
+        {
+            var host = _db.Medalstat
+                .Where(x => x.Year == year)
+                .Select(x => new
+                {
+                    Year = x.Year,
+                    HostCountry = x.Host_country,
+                    HostCity = x.Host_city
+                })
+                .FirstOrDefault();
+
+            if (host == null)
+                return NotFound("Host data not found for selected year");
+
+            return Ok(host);
         }
 
     }
