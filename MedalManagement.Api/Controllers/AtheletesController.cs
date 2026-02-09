@@ -1,5 +1,4 @@
 ﻿using MedalManagement.Api.Data;
-using MedalManagement.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,53 +17,47 @@ public class AthletesController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAthletes()
     {
-        var athletes = await _db.Athletes.ToListAsync();
+        var athletes = await _db.AthleteMedalSummaries
+            .AsNoTracking()
+            .OrderByDescending(a => a.Gold)
+            .ToListAsync();
+
         return Ok(athletes);
     }
 
-    // GET: api/athletes/{name}
-    [HttpGet("{name}")]
-    public async Task<IActionResult> GetAthlete(string name)
-    {
-        var athlete = await _db.Athletes
-            .FirstOrDefaultAsync(a => a.Name.ToLower() == name.ToLower());
-
-
-        if (athlete == null)
-            return NotFound();
-
-        return Ok(athlete);
-    }
     [HttpGet("top/gold")]
-    public IActionResult GetTopGoldAthletes()
+    public async Task<IActionResult> GetTopGoldAthletes()
     {
         return Ok(
-            _db.Athletes
+            await _db.AthleteMedalSummaries
+                .AsNoTracking()
                 .OrderByDescending(a => a.Gold)
                 .Take(5)
-                .ToList()
+                .ToListAsync()
         );
     }
+
     [HttpGet("top/silver")]
-    public IActionResult GetTopSilverAthletes()
+    public async Task<IActionResult> GetTopSilverAthletes()
     {
         return Ok(
-            _db.Athletes
+            await _db.AthleteMedalSummaries
+                .AsNoTracking()
                 .OrderByDescending(a => a.Silver)
                 .Take(5)
-                .ToList()
+                .ToListAsync()
         );
     }
 
     [HttpGet("top/bronze")]
-    public IActionResult GetTopBronzeAthletes()
+    public async Task<IActionResult> GetTopBronzeAthletes()
     {
         return Ok(
-           _db.Athletes
+            await _db.AthleteMedalSummaries
+                .AsNoTracking()
                 .OrderByDescending(a => a.Bronze)
                 .Take(5)
-                .ToList()
+                .ToListAsync()
         );
     }
-
 }

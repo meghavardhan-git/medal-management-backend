@@ -8,87 +8,97 @@ namespace MedalManagement.Api.Data
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options) { }
 
+        // ===============================
+        // AUTH / USERS
+        // ===============================
+        public DbSet<User> Users { get; set; } = null!;
+
+        // ===============================
+        // CORE APPLICATION TABLES
+        // ===============================
         public DbSet<Country> Countries { get; set; } = null!;
         public DbSet<Athlete> Athletes { get; set; } = null!;
 
-        // ✅ ADD THIS
-        public DbSet<User> Users { get; set; } = null!;
+        // ===============================
+        // ANALYTICS (CSV IMPORTED)
+        // ===============================
+        public DbSet<MedalStat> Medalstat { get; set; } = null!;
+
+        // ===============================
+        // FRIEND’S FAST ANALYTICS TABLES
+        // ===============================
+        public DbSet<AthleteEvent> AthleteEvents { get; set; } = null!;
+        public DbSet<CountryMedalSummary> CountryMedalSummaries { get; set; } = null!;
+        public DbSet<AthleteMedalSummary> AthleteMedalSummaries { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // ===============================
+            // COUNTRY
+            // ===============================
+            modelBuilder.Entity<Country>()
+                .HasKey(c => c.Code);
 
+            // ===============================
+            // USERS (JWT / AUTH)
+            // ===============================
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.HasKey(u => u.Id);
+                entity.Property(u => u.Name).HasMaxLength(100);
+                entity.Property(u => u.Email).HasMaxLength(150);
+                entity.Property(u => u.Password).HasMaxLength(200);
+                entity.Property(u => u.Role).HasMaxLength(50);
+            });
 
+            // ===============================
+            // ATHLETE EVENTS (RAW DATASET)
+            // ===============================
+            modelBuilder.Entity<AthleteEvent>(entity =>
+            {
+                entity.ToTable("athlete_events");
+                entity.HasKey(e => e.ID);
 
+                entity.Property(e => e.Name).HasMaxLength(300);
+                entity.Property(e => e.Sex).HasMaxLength(10);
+                entity.Property(e => e.Team).HasMaxLength(200);
+                entity.Property(e => e.NOC).HasMaxLength(10);
+                entity.Property(e => e.Games).HasMaxLength(50);
+                entity.Property(e => e.Season).HasMaxLength(20);
+                entity.Property(e => e.City).HasMaxLength(100);
+                entity.Property(e => e.Sport).HasMaxLength(200);
+                entity.Property(e => e.Event).HasMaxLength(300);
+                entity.Property(e => e.Medal).HasMaxLength(50);
+            });
 
-            // Country primary key
+            // ===============================
+            // COUNTRY MEDAL SUMMARY (FAST)
+            // ===============================
+            modelBuilder.Entity<CountryMedalSummary>(entity =>
+            {
+                entity.ToTable("country_medal_summary");
+                entity.HasKey(e => new { e.NOC, e.Country });
 
+                entity.Property(e => e.NOC).HasMaxLength(10);
+                entity.Property(e => e.Country).HasMaxLength(200);
+            });
 
-            modelBuilder.Entity<Country>().HasKey(c => c.Code);
+            // ===============================
+            // ATHLETE MEDAL SUMMARY
+            // ===============================
+            modelBuilder.Entity<AthleteMedalSummary>(entity =>
+            {
+                entity.ToTable("athlete_medal_summary");
+                entity.HasKey(e => new { e.Name, e.Sport, e.Country });
+            });
 
-            // Country seed data
-            modelBuilder.Entity<Country>().HasData(
-                new Country { Code = "USA", Name = "United States", Gold = 39, Silver = 41, Bronze = 33 },
-                new Country { Code = "IND", Name = "India", Gold = 7, Silver = 9, Bronze = 11 },
-                new Country { Code = "CHN", Name = "China", Gold = 38, Silver = 32, Bronze = 18 }
-            );
-
-
-
-
-            // (Optional but good practice)
-            base.OnModelCreating(modelBuilder);
-
-            // ---------- Athlete ----------
-
-
-            // (Optional but good practice)
-            base.OnModelCreating(modelBuilder);
-
-
-            modelBuilder.Entity<Athlete>().HasData(
-                new Athlete
-                {
-                    Id = 1,
-                    Name = "Neeraj Chopra",
-                    Sport = "Athletics",
-                    Country = "IND",
-                    Image = "https://example.com/neeraj.jpg",
-                    Gold = 1,
-                    Silver = 0,
-                    Bronze = 0
-                },
-                new Athlete
-                {
-                    Id = 2,
-                    Name = "anusha",
-                    Sport = "Badminton",
-                    Country = "IND",
-                    Image = "https://example.com/sindhu.jpg",
-                    Gold = 1,
-                    Silver = 0,
-                    Bronze = 0
-                },
-                new Athlete
-                {
-                    Id = 3,
-                    Name = "Katie Ledecky",
-                    Sport = "Swimming",
-                    Country = "USA",
-                    Image = "https://example.com/katie.jpg",
-                    Gold = 1,
-                    Silver = 0,
-                    Bronze = 0
-                }
-            );
-
-
-            // ---------- Ignore Sport DTO ----------
+            // ===============================
+            // IGNORE DTOs (NOT TABLES)
+            // ===============================
             modelBuilder.Ignore<Sport>();
- 
-
-            // Ignore the DTO so EF Core doesn't try to map it as an entity
             modelBuilder.Ignore<AthleteDetails>();
 
+            base.OnModelCreating(modelBuilder);
         }
     }
 }
