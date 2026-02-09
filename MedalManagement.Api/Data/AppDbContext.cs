@@ -9,12 +9,12 @@ namespace MedalManagement.Api.Data
             : base(options) { }
 
         // ===============================
-        // AUTH / USERS
+        // AUTH
         // ===============================
         public DbSet<User> Users { get; set; } = null!;
 
         // ===============================
-        // CORE APPLICATION TABLES
+        // CORE APPLICATION
         // ===============================
         public DbSet<Country> Countries { get; set; } = null!;
         public DbSet<Athlete> Athletes { get; set; } = null!;
@@ -25,22 +25,16 @@ namespace MedalManagement.Api.Data
         public DbSet<MedalStat> Medalstat { get; set; } = null!;
 
         // ===============================
-        // FRIEND’S FAST ANALYTICS TABLES
+        // FAST / PRE-AGGREGATED TABLES
         // ===============================
-        public DbSet<AthleteEvent> AthleteEvents { get; set; } = null!;
         public DbSet<CountryMedalSummary> CountryMedalSummaries { get; set; } = null!;
         public DbSet<AthleteMedalSummary> AthleteMedalSummaries { get; set; } = null!;
+        public DbSet<AthleteEvent> AthleteEvents { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // ===============================
-            // COUNTRY
-            // ===============================
-            modelBuilder.Entity<Country>()
-                .HasKey(c => c.Code);
-
-            // ===============================
-            // USERS (JWT / AUTH)
+            // USERS
             // ===============================
             modelBuilder.Entity<User>(entity =>
             {
@@ -52,35 +46,24 @@ namespace MedalManagement.Api.Data
             });
 
             // ===============================
-            // ATHLETE EVENTS (RAW DATASET)
+            // COUNTRY
             // ===============================
-            modelBuilder.Entity<AthleteEvent>(entity =>
-            {
-                entity.ToTable("athlete_events");
-                entity.HasKey(e => e.ID);
-
-                entity.Property(e => e.Name).HasMaxLength(300);
-                entity.Property(e => e.Sex).HasMaxLength(10);
-                entity.Property(e => e.Team).HasMaxLength(200);
-                entity.Property(e => e.NOC).HasMaxLength(10);
-                entity.Property(e => e.Games).HasMaxLength(50);
-                entity.Property(e => e.Season).HasMaxLength(20);
-                entity.Property(e => e.City).HasMaxLength(100);
-                entity.Property(e => e.Sport).HasMaxLength(200);
-                entity.Property(e => e.Event).HasMaxLength(300);
-                entity.Property(e => e.Medal).HasMaxLength(50);
-            });
+            modelBuilder.Entity<Country>()
+                .HasKey(c => c.Code);
 
             // ===============================
-            // COUNTRY MEDAL SUMMARY (FAST)
+            // MEDAL STAT (CSV TABLE)
+            // ===============================
+            modelBuilder.Entity<MedalStat>()
+                .HasKey(m => m.Id); // REQUIRED for EF stability
+
+            // ===============================
+            // COUNTRY MEDAL SUMMARY
             // ===============================
             modelBuilder.Entity<CountryMedalSummary>(entity =>
             {
                 entity.ToTable("country_medal_summary");
                 entity.HasKey(e => new { e.NOC, e.Country });
-
-                entity.Property(e => e.NOC).HasMaxLength(10);
-                entity.Property(e => e.Country).HasMaxLength(200);
             });
 
             // ===============================
@@ -93,10 +76,19 @@ namespace MedalManagement.Api.Data
             });
 
             // ===============================
+            // ATHLETE EVENTS (RAW DATASET)
+            // ===============================
+            modelBuilder.Entity<AthleteEvent>(entity =>
+            {
+                entity.ToTable("athlete_events");
+                entity.HasKey(e => e.ID);
+            });
+
+            // ===============================
             // IGNORE DTOs (NOT TABLES)
             // ===============================
-            modelBuilder.Ignore<Sport>();
             modelBuilder.Ignore<AthleteDetails>();
+            modelBuilder.Ignore<MedalSummary>();
 
             base.OnModelCreating(modelBuilder);
         }

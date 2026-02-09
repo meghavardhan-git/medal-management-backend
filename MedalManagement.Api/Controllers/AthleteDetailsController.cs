@@ -1,4 +1,5 @@
 ﻿using MedalManagement.Api.Data;
+using MedalManagement.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,26 +14,27 @@ public class AthleteDetailsController : ControllerBase
         _db = db;
     }
 
-    [HttpGet("{name}")]
-    public async Task<IActionResult> GetAthleteDetails(string name)
+    [HttpGet("{name}/{sport}")]
+    public async Task<IActionResult> GetAthleteDetails(string name, string sport)
     {
         var athlete = await _db.AthleteMedalSummaries
-            .AsNoTracking()
-            .FirstOrDefaultAsync(a => a.Name.ToLower() == name.ToLower());
+            .FirstOrDefaultAsync(a =>
+                a.Name.ToLower() == name.ToLower() &&
+                a.Sport.ToLower() == sport.ToLower());
 
         if (athlete == null)
-            return NotFound();
+            return NotFound($"Athlete not found: {name} ({sport})");
 
-        return Ok(new
+        return Ok(new AthleteDetails
         {
-            athlete.Name,
-            athlete.Country,
-            athlete.Sport,
-            Medals = new
+            Name = athlete.Name,
+            Sport = athlete.Sport,
+            Country = athlete.Country,
+            Medals = new MedalSummary
             {
-                athlete.Gold,
-                athlete.Silver,
-                athlete.Bronze
+                Gold = athlete.Gold,
+                Silver = athlete.Silver,
+                Bronze = athlete.Bronze
             },
             Highlight = "Olympic medalist with outstanding international performance."
         });
