@@ -19,18 +19,15 @@ builder.Services.AddCors(options =>
 });
 
 // ===============================
-// DATABASE CONTEXT
+// DB CONTEXT
 // ===============================
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection"),
         sqlOptions =>
         {
-            // Increased timeout for heavy analytics queries
             sqlOptions.CommandTimeout(60);
-
-            // Retry policy for transient DB failures
-            sqlOptions.EnableRetryOnFailure(maxRetryCount: 3);
+            sqlOptions.EnableRetryOnFailure(3);
         })
 );
 
@@ -41,10 +38,10 @@ builder.Services.AddControllers();
 builder.Services.AddScoped<EmailService>();
 
 // ===============================
-// JWT AUTHENTICATION
+// JWT AUTH
 // ===============================
 var jwtSettings = builder.Configuration.GetSection("Jwt");
-var key = Encoding.UTF8.GetBytes(jwtSettings["Key"] ?? string.Empty);
+var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -64,7 +61,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 var app = builder.Build();
 
 // ===============================
-// MIDDLEWARE PIPELINE
+// MIDDLEWARE
 // ===============================
 if (app.Environment.IsDevelopment())
 {
@@ -72,15 +69,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowAll");
-
-// IMPORTANT: Authentication before Authorization
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
-
-// NOTE:
-// Automatic migrations are intentionally NOT applied at startup.
-// Use `dotnet ef database update` manually or in CI/CD pipeline.
-
 app.Run();

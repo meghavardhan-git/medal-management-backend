@@ -12,18 +12,49 @@ public class AthletesController : ControllerBase
     {
         _db = db;
     }
-
-    // GET: api/athletes
     [HttpGet]
-    public async Task<IActionResult> GetAthletes()
+    public async Task<IActionResult> GetAthletes(
+    int page = 1,
+    int pageSize = 20,
+    string? search = null,
+    string? sort = null
+)
     {
-        var athletes = await _db.AthleteMedalSummaries
-            .AsNoTracking()
-            .OrderByDescending(a => a.Gold)
+        var query = _db.AthleteMedalSummaries.AsQueryable();
+
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(a =>
+                a.Name.Contains(search) ||
+                a.Sport.Contains(search));
+        }
+
+
+        query = sort switch
+        {
+            "gold" => query.OrderByDescending(a => a.Gold),
+            "silver" => query.OrderByDescending(a => a.Silver),
+            "bronze" => query.OrderByDescending(a => a.Bronze),
+            _ => query.OrderByDescending(a => a.Gold + a.Silver + a.Bronze)
+        };
+
+        var totalCount = await query.CountAsync();
+
+        var athletes = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
 
-        return Ok(athletes);
+        return Ok(new
+        {
+            totalCount,
+            page,
+            pageSize,
+            data = athletes
+        });
     }
+
 
     [HttpGet("top/gold")]
     public async Task<IActionResult> GetTopGoldAthletes()
@@ -60,4 +91,6 @@ public class AthletesController : ControllerBase
                 .ToListAsync()
         );
     }
+
 }
+
