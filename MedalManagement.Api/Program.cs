@@ -7,7 +7,9 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ===============================
+// CORS
+// ===============================
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -16,25 +18,30 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader());
 });
 
-// Configure DbContext with a longer CommandTimeout and simple retry policy
+// ===============================
+// DB CONTEXT
+// ===============================
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection"),
         sqlOptions =>
         {
-            // increase timeout to 60 seconds for heavier aggregate queries
             sqlOptions.CommandTimeout(60);
-            // enable transient retry (optional)
-            sqlOptions.EnableRetryOnFailure(maxRetryCount: 3);
+            sqlOptions.EnableRetryOnFailure(3);
         })
 );
 
+// ===============================
+// SERVICES
+// ===============================
 builder.Services.AddControllers();
 builder.Services.AddScoped<EmailService>();
 
-// JWT configuration (ensure Jwt settings exist in appsettings.json)
+// ===============================
+// JWT AUTH
+// ===============================
 var jwtSettings = builder.Configuration.GetSection("Jwt");
-var key = Encoding.UTF8.GetBytes(jwtSettings["Key"] ?? string.Empty);
+var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -53,21 +60,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 var app = builder.Build();
 
-// Optional: show detailed errors in Development
+// ===============================
+// MIDDLEWARE
+// ===============================
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
 }
 
 app.UseCors("AllowAll");
-    
-// Authentication must come before Authorization
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
-
-// NOTE: Automatic application of migrations at startup has been removed per your preference.
-// Run `dotnet ef database update` manually or via a controlled deployment step.
-
 app.Run();
+
+
+
+
+

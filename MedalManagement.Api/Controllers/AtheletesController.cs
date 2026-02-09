@@ -22,7 +22,7 @@ public class AthletesController : ControllerBase
     {
         var query = _db.AthleteMedalSummaries.AsQueryable();
 
-  
+
         if (!string.IsNullOrWhiteSpace(search))
         {
             query = query.Where(a =>
@@ -30,7 +30,7 @@ public class AthletesController : ControllerBase
                 a.Sport.Contains(search));
         }
 
-   
+
         query = sort switch
         {
             "gold" => query.OrderByDescending(a => a.Gold),
@@ -91,6 +91,6 @@ public class AthletesController : ControllerBase
                 .ToListAsync()
         );
     }
-   
-    }
+
+}
 
