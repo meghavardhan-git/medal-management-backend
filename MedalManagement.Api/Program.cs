@@ -7,7 +7,9 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// ===============================
 // CORS
+// ===============================
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -16,18 +18,33 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader());
 });
 
-// DB Context
+// ===============================
+// DATABASE CONTEXT
+// ===============================
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        sqlOptions =>
+        {
+            // Increased timeout for heavy analytics queries
+            sqlOptions.CommandTimeout(60);
+
+            // Retry policy for transient DB failures
+            sqlOptions.EnableRetryOnFailure(maxRetryCount: 3);
+        })
 );
 
-// Controllers
+// ===============================
+// SERVICES
+// ===============================
 builder.Services.AddControllers();
 builder.Services.AddScoped<EmailService>();
 
-// JWT
+// ===============================
+// JWT AUTHENTICATION
+// ===============================
 var jwtSettings = builder.Configuration.GetSection("Jwt");
-var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]);
+var key = Encoding.UTF8.GetBytes(jwtSettings["Key"] ?? string.Empty);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -46,14 +63,24 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 var app = builder.Build();
 
+// ===============================
+// MIDDLEWARE PIPELINE
+// ===============================
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
 }
 
 app.UseCors("AllowAll");
+
+// IMPORTANT: Authentication before Authorization
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
+
+// NOTE:
+// Automatic migrations are intentionally NOT applied at startup.
+// Use `dotnet ef database update` manually or in CI/CD pipeline.
 
 app.Run();
