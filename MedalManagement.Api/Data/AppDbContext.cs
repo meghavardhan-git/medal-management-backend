@@ -26,9 +26,6 @@ namespace MedalManagement.Api.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // ===============================
-            // athlete_events (raw dataset)
-            // ===============================
             modelBuilder.Entity<AthleteEvent>(entity =>
             {
                 entity.ToTable("athlete_events");
@@ -47,9 +44,6 @@ namespace MedalManagement.Api.Data
                 entity.Property(e => e.Medal).HasMaxLength(50);
             });
 
-            // ==================================
-            // country_medal_summary (FAST TABLE)
-            // ==================================
             modelBuilder.Entity<CountryMedalSummary>(entity =>
             {
                 entity.ToTable("country_medal_summary");
@@ -60,10 +54,6 @@ namespace MedalManagement.Api.Data
                 entity.Property(e => e.NOC).HasMaxLength(10);
                 entity.Property(e => e.Country).HasMaxLength(200);
             });
-
-            // ===============================
-            // Users (JWT / Auth)
-            // ===============================
             modelBuilder.Entity<User>(entity =>
             {
                 entity.HasKey(u => u.Id);
