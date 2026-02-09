@@ -112,8 +112,13 @@ namespace MedalManagement.Api.Controllers
             return Ok(years);
         }
 
+
     
     [HttpGet("host-info/{year}")]
+
+
+        [HttpGet("host-info/{year}")]
+
         [Authorize]
         public IActionResult GetHostInfo(int year)
         {
