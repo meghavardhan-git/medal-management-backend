@@ -17,7 +17,7 @@ namespace MedalManagement.Api.Controllers
             _db = db;
         }
 
-        // 🔹 BAR CHART DATA
+        // 🔹 BAR CHART DATA  
         [HttpGet("country-summary")]
         [Authorize]
         public IActionResult CountrySummary(
@@ -26,7 +26,7 @@ namespace MedalManagement.Api.Controllers
         {
             IQueryable<MedalStat> baseQuery = _db.Medalstat.AsQueryable();
 
-            // Year filter
+            // Year filter  
             if (year.HasValue)
             {
                 baseQuery = baseQuery.Where(x => x.Year == year.Value);
@@ -40,18 +40,18 @@ namespace MedalManagement.Api.Controllers
                     TotalMedals = g.Sum(x => x.Total_Medals)
                 });
 
-            // Apply Top filter FIRST
+            // Apply Top filter FIRST  
             if (filter == "top5")
                 groupedQuery = groupedQuery.Take(5);
             else if (filter == "top10")
                 groupedQuery = groupedQuery.Take(10);
 
-            // Apply ordering LAST
+            // Apply ordering LAST  
             groupedQuery = groupedQuery.OrderByDescending(x => x.TotalMedals);
 
             return Ok(groupedQuery.ToList());
         }
-        //PIE Chart Data
+        //PIE Chart Data  
 
         [HttpGet("medal-distribution")]
         public IActionResult MedalDistribution()
@@ -76,7 +76,7 @@ namespace MedalManagement.Api.Controllers
             IQueryable<MedalStat> query = _db.Medalstat
                 .Where(x => x.Country_Name == country);
 
-            // Optional year filter
+            // Optional year filter  
             if (year.HasValue)
             {
                 query = query.Where(x => x.Year == year.Value);
@@ -113,12 +113,7 @@ namespace MedalManagement.Api.Controllers
         }
 
 
-    
-    [HttpGet("host-info/{year}")]
-
-
         [HttpGet("host-info/{year}")]
-
         [Authorize]
         public IActionResult GetHostInfo(int year)
         {
@@ -137,6 +132,5 @@ namespace MedalManagement.Api.Controllers
 
             return Ok(host);
         }
-
     }
 }
