@@ -36,6 +36,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // ===============================
 builder.Services.AddControllers();
 builder.Services.AddScoped<EmailService>();
+builder.Services.AddHttpClient<GeminiService>();
 
 // ===============================
 // JWT AUTH
