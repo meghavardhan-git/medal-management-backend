@@ -3,6 +3,7 @@ using MedalManagement.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Serilog;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,6 +36,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // SERVICES
 // ===============================
 builder.Services.AddControllers();
+var LOG = new LoggerConfiguration().MinimumLevel.Debug().WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day).CreateLogger();
+builder.Logging.AddSerilog(LOG);
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddHttpClient<GeminiService>();
 

@@ -32,6 +32,9 @@ namespace MedalManagement.Api.Data
         public DbSet<AthleteMedalSummary> AthleteMedalSummaries { get; set; } = null!;
         public DbSet<AthleteEvent> AthleteEvents { get; set; } = null!;
 
+        public DbSet<SportCountryMedalSummary> SportCountryMedalSummaries { get; set; }
+        public DbSet<SportAthleteMedalSummary> SportAthleteMedalSummaries { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // ===============================
@@ -45,6 +48,19 @@ namespace MedalManagement.Api.Data
                 entity.Property(u => u.Password).HasMaxLength(200);
                 entity.Property(u => u.Role).HasMaxLength(50);
             });
+
+            modelBuilder.Entity<SportCountryMedalSummary>(entity =>
+            {
+                entity.ToTable("sport_country_medal_summary");
+                entity.HasKey(e => new { e.Sport, e.NOC });
+            });
+
+            modelBuilder.Entity<SportAthleteMedalSummary>(entity =>
+            {
+                entity.ToTable("sport_athlete_medal_summary");
+                entity.HasKey(e => new { e.Sport, e.Name });
+            });
+
 
             // ===============================
             // COUNTRY

@@ -1,22 +1,58 @@
 ﻿using MedalManagement.Api.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 [ApiController]
 [Route("api/sports")]
 public class SportsController : ControllerBase
 {
+    private readonly AppDbContext _db;
+
+    public SportsController(AppDbContext db)
+    {
+        _db = db;
+    }
+
+    // 1️⃣ SPORTS PAGE
     [HttpGet]
     public IActionResult GetSports()
     {
-        return Ok(DummyData.Sports);
+        var sports = _db.SportCountryMedalSummaries
+            .GroupBy(s => s.Sport)
+            .Select(g => new
+            {
+                sport = g.Key,
+                gold = g.Sum(x => x.Gold),
+                silver = g.Sum(x => x.Silver),
+                bronze = g.Sum(x => x.Bronze)
+            })
+            .OrderByDescending(x => x.gold)
+            .ToList();
+
+        return Ok(sports);
     }
 
-    [HttpGet("{name}")]
-    public IActionResult GetSport(string name)
+    // 2️⃣ SPORT DETAILS PAGE
+    [HttpGet("{sport}")]
+    public IActionResult GetSportDetails(string sport)
     {
-        var sport = DummyData.Sports
-            .FirstOrDefault(s => s.Name == name);
+        var topCountries = _db.SportCountryMedalSummaries
+            .Where(s => s.Sport == sport)
+            .OrderByDescending(s => s.Gold)
+            .Take(10)
+            .ToList();
 
-        return sport == null ? NotFound() : Ok(sport);
+        var topAthletes = _db.SportAthleteMedalSummaries
+            .Where(a => a.Sport == sport)
+            .OrderByDescending(a => a.Gold)
+            .Take(10)
+            .ToList();
+
+        return Ok(new
+        {
+            sport,
+            topCountries,
+            topAthletes
+        });
     }
 }
