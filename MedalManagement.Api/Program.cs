@@ -36,6 +36,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // SERVICES
 // ===============================
 builder.Services.AddControllers();
+builder.Services.AddHttpClient<WikipediaService>();
 var LOG = new LoggerConfiguration().MinimumLevel.Debug().WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day).CreateLogger();
 builder.Logging.AddSerilog(LOG);
 builder.Services.AddScoped<EmailService>();
@@ -61,6 +62,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(key)
         };
     });
+
 
 var app = builder.Build();
 
