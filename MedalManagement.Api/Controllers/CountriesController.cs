@@ -74,5 +74,31 @@ Limit to 120–150 words.
             summary
         });
     }
+    [HttpGet("{noc}/medals/{medalType}")]
+    public async Task<IActionResult> GetCountryMedalTimeline(
+       string noc,
+       string medalType)
+    {
+        var medal = medalType.ToLower();
+
+        var results = await _db.AthleteEvents
+            .AsNoTracking()
+            .Where(e =>
+                e.NOC == noc &&
+                e.Medal != null &&
+                e.Medal.ToLower() == medal)
+            .Select(e => new
+            {
+                e.Year,
+                e.Sport,
+                e.Event,
+                Athlete = e.Name
+            })
+            .OrderByDescending(e => e.Year)
+            .Take(200) // 🔥 prevent huge response
+            .ToListAsync();
+
+        return Ok(results);
+    }
 
 }

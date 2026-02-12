@@ -14,10 +14,12 @@ public class AthleteDetailsController : ControllerBase
         _db = db;
     }
 
+    // 🔹 Athlete details
     [HttpGet("{name}/{sport}")]
     public async Task<IActionResult> GetAthleteDetails(string name, string sport)
     {
         var athlete = await _db.AthleteMedalSummaries
+            .AsNoTracking()
             .FirstOrDefaultAsync(a =>
                 a.Name.ToLower() == name.ToLower() &&
                 a.Sport.ToLower() == sport.ToLower());
@@ -39,4 +41,34 @@ public class AthleteDetailsController : ControllerBase
             Highlight = "Olympic medalist with outstanding international performance."
         });
     }
+
+    // 🔹 Athlete medal timeline (FIXED ROUTE)
+    [HttpGet("{name}/timeline/{medalType}")]
+    public async Task<IActionResult> GetAthleteMedalTimeline(
+        string name,
+        string medalType)
+    {
+        medalType = medalType.ToLower();
+
+        var results = await _db.AthleteEvents
+            .AsNoTracking()
+            .Where(e =>
+                e.Name.ToLower() == name.ToLower() &&
+                e.Medal != null &&
+                e.Medal.ToLower() == medalType)
+            .Select(e => new
+            {
+                e.Year,
+                e.Sport,
+                e.Event,
+                Athlete = e.Name,
+                Country = e.Team
+            })
+            .OrderByDescending(e => e.Year)
+            .Take(200)
+            .ToListAsync();
+
+        return Ok(results);
+    }
 }
+
